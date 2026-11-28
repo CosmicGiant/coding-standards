@@ -533,6 +533,7 @@ jobs:
 - `node-version-file` (optional): Path to `.nvmrc` file (default: `.nvmrc`)
 - `run-javascript-standards` (optional): Run ESLint checks (default: `true`)
 - `phpcs-path` (optional): Custom PHPCS binary path (default: `vendor/bin/phpcs`)
+- `runs-on` (optional): JSON for the jobs' `runs-on`, e.g. the `runs-on` output of booster's runner picker (default: `'"ubuntu-latest"'`)
 
 ### Advanced Examples
 
