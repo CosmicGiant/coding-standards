@@ -30,8 +30,8 @@ install of its own.
   Oxlint does not implement ESLint's deprecated formatting rules, and
   `@stylistic/eslint-plugin` is their maintained continuation. The house overrides keep
   their ESLint options: `key-spacing` (mode `minimum`, align `value`),
-  `no-multi-spaces` (VariableDeclarator and ImportDeclaration exceptions),
-  `no-multiple-empty-lines`, `padded-blocks`, all at warn.
+  `no-multi-spaces` (VariableDeclarator, ImportDeclaration and AssignmentExpression
+  exceptions), `no-multiple-empty-lines`, `padded-blocks`, all at warn.
 - **`align/align-assignments`** (`requiresOnly: false`) and **`align/align-import`**,
   at warn, with the same rule names as under ESLint.
 - **`cosmicgiant/camelcase`** at warn, with `properties: 'never'` as WordPress sets it.
