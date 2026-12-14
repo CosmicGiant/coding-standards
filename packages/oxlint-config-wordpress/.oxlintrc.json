@@ -263,7 +263,8 @@
 			{
 				"exceptions": {
 					"VariableDeclarator": true,
-					"ImportDeclaration": true
+					"ImportDeclaration": true,
+					"AssignmentExpression": true
 				}
 			}
 		],

@@ -44,8 +44,10 @@ module.exports = [
 			'no-multiple-empty-lines': [ 'warn' ],
 			'no-multi-spaces':         [ 'warn', {
 				exceptions: {
-					VariableDeclarator: true,
-					ImportDeclaration:  true,
+					VariableDeclarator:   true,
+					ImportDeclaration:    true,
+					// align-assignments also aligns plain assignments.
+					AssignmentExpression: true,
 				},
 			} ],
 			'no-undef':                [ 'warn' ],
