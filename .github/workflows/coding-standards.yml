@@ -31,17 +31,28 @@ on:
         required: false
         type: string
         default: 'vendor/bin/phpcs'
+      runs-on:
+        description: 'JSON for runs-on, e.g. the runs-on output of booster''s runner picker. Defaults to GitHub-hosted.'
+        required: false
+        type: string
+        default: '"ubuntu-latest"'
+
+permissions:
+  contents: read
 
 jobs:
   phpcs:
     name: PHP coding standards
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
+    timeout-minutes: 10
     if: ${{ github.event_name == 'pull_request' }}
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
+          # The changed-file list diffs the PR base against its head.
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Determine PHP version
@@ -71,22 +82,18 @@ jobs:
         run: composer config --global github-oauth.github.com ${{ secrets.GH_TOKEN }}
 
       - name: Install Composer dependencies
-        uses: ramsey/composer-install@v3
+        uses: ramsey/composer-install@v4
         with:
           composer-options: "--no-progress --no-ansi --no-interaction"
 
       - name: Log PHPCS debug information
         run: ${{ inputs.phpcs-path }} -i
 
-      - id: files
-        uses: jitterbit/get-changed-files@v1
-        continue-on-error: true
-
       - name: Create the PHPCS file list
-        run: |
-          for changed_file in ${{ steps.files.outputs.added_modified }}; do
-            printf ${changed_file}"\n" >> $GITHUB_WORKSPACE/file-list
-          done
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: git diff --name-only --diff-filter=AM "$BASE_SHA...$HEAD_SHA" > "$GITHUB_WORKSPACE/file-list"
 
       - name: Determine PHPCS ruleset
         id: ruleset
@@ -114,12 +121,13 @@ jobs:
 
   eslint:
     name: JavaScript coding standards
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
+    timeout-minutes: 10
     if: ${{ github.event_name == 'pull_request' && inputs.run-javascript-standards }}
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -146,12 +154,12 @@ jobs:
         run: composer config --global github-oauth.github.com ${{ secrets.GH_TOKEN }}
 
       - name: Install Composer dependencies
-        uses: ramsey/composer-install@v3
+        uses: ramsey/composer-install@v4
         with:
           composer-options: "--no-progress --no-ansi --no-interaction"
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: ${{ inputs.node-version-file }}
           cache: 'npm'
